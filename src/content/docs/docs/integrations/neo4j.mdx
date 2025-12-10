@@ -8,8 +8,8 @@ import CopyMarkdownButton from '../../../../components/CopyMarkdownButton.astro'
 import LanguageContent from '../../../../components/LanguageContent.astro';
 
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1rem 0 1rem 0;">
-  <LanguageSelector />
-  <CopyMarkdownButton />
+  <LanguageSelector />
+  <CopyMarkdownButton />
 </div>
 
 <LanguageContent lang="go">
@@ -33,13 +33,13 @@ Neo4j integration is not currently available for Python. Please use JavaScript f
 The Neo4j plugin provides indexer and retriever implementations that use the
 [Neo4j](https://neo4j.com/) graph database for vector search capabilities.
 
-Neo4j is a graph database that combines the power of graph relationships with vector search capabilities. It enables you to store documents as nodes with vector embeddings while maintaining rich relationships between entities, making it ideal for knowledge graphs, recommendation systems, and complex AI applications that need both semantic search and graph traversal.
+Neo4j is a graph database that combines the power of graph relationships with vector search capabilities. It enables you to store documents as nodes with vector embeddings while maintaining rich relationships between entities, making it ideal for knowledge graphs, recommendation systems, and complex AI applications that need both semantic search and graph traversal. 
 
 ## Installation
 
 ```bash
 npm install genkitx-neo4j
-```
+````
 
 ## Configuration
 
@@ -51,14 +51,14 @@ import { neo4j } from 'genkitx-neo4j';
 import { googleAI } from '@genkit-ai/google-genai';
 
 const ai = genkit({
-  plugins: [
-    neo4j([
-      {
-        indexId: 'bob-facts',
-        embedder: googleAI.embedder('gemini-embedding-001'),
-      },
-    ]),
-  ],
+  plugins: [
+    neo4j([
+      {
+        indexId: 'bob-facts',
+        embedder: googleAI.embedder('gemini-embedding-001'),
+      },
+    ]),
+  ],
 });
 ```
 
@@ -68,29 +68,33 @@ You must specify a Neo4j index ID and the embedding model you want to use.
 
 There are two ways to configure the Neo4j connection:
 
-1. Using environment variables:
+1.  Using environment variables:
+
+<!-- end list -->
 
 ```
-NEO4J_URI=bolt://localhost:7687  # Neo4j's binary protocol
+NEO4J_URI=bolt://localhost:7687  # Neo4j's binary protocol
 NEO4J_USERNAME=neo4j
 NEO4J_PASSWORD=password
-NEO4J_DATABASE=neo4j  # Optional: specify database name
+NEO4J_DATABASE=neo4j  # Optional: specify database name
 ```
 
-2. Using the `clientParams` option:
+2.  Using the `clientParams` option:
+
+<!-- end list -->
 
 ```ts
 neo4j([
-  {
-    indexId: 'bob-facts',
-    embedder: googleAI.embedder('gemini-embedding-001'),
-    clientParams: {
-      url: 'bolt://localhost:7687',  // Neo4j's binary protocol
-      username: 'neo4j',
-      password: 'password',
-      database: 'neo4j', // Optional
-    },
-  },
+  {
+    indexId: 'bob-facts',
+    embedder: googleAI.embedder('gemini-embedding-001'),
+    clientParams: {
+      url: 'bolt://localhost:7687',  // Neo4j's binary protocol
+      username: 'neo4j',
+      password: 'password',
+      database: 'neo4j', // Optional
+    },
+  },
 ]),
 ```
 
@@ -100,9 +104,9 @@ neo4j([
 
 The Neo4j plugin accepts the following configuration options:
 
-- `indexId`: (required) The name of the index to use in Neo4j
-- `embedder`: (required) The embedding model to use
-- `clientParams`: (optional) Neo4j connection configuration
+  - `indexId`: (required) The name of the index to use in Neo4j
+  - `embedder`: (required) The embedding model to use
+  - `clientParams`: (optional) Neo4j connection configuration
 
 ## Usage
 
@@ -120,22 +124,22 @@ Use the retriever reference with `ai.retrieve()`:
 ```ts
 // To use the index you configured when you loaded the plugin:
 let docs = await ai.retrieve({
-  retriever: neo4jRetrieverRef,
-  query,
-  // Optional: limit number of results (max 1000)
-  k: 5,
+  retriever: neo4jRetrieverRef,
+  query,
+  // Optional: limit number of results (max 1000)
+  k: 5,
 });
 
 // To specify an index:
 export const bobFactsRetriever = neo4jRetrieverRef({
-  indexId: 'bob-facts',
-  // Optional: custom display name
-  displayName: 'Bob Facts Database',
+  indexId: 'bob-facts',
+  // Optional: custom display name
+  displayName: 'Bob Facts Database',
 });
 docs = await ai.retrieve({
-  retriever: bobFactsRetriever,
-  query,
-  k: 10,
+  retriever: bobFactsRetriever,
+  query,
+  k: 10,
 });
 ```
 
@@ -149,18 +153,379 @@ await ai.index({ indexer: neo4jIndexerRef, documents });
 
 // To specify an index:
 export const bobFactsIndexer = neo4jIndexerRef({
-  indexId: 'bob-facts',
-  // Optional: custom display name
-  displayName: 'Bob Facts Database',
+  indexId: 'bob-facts',
+  // Optional: custom display name
+  displayName: 'Bob Facts Database',
 });
 await ai.index({ indexer: bobFactsIndexer, documents });
 ```
 
-See the [Retrieval-augmented generation](/docs/rag) page for a general
+See the [Retrieval-augmented generation](https://www.google.com/search?q=/docs/rag) page for a general
 discussion on indexers and retrievers.
+
+## Advanced Retrieval and Graph Features
+
+The Genkit + Neo4j integration provides a powerful foundation for building AI systems that combine semantic understanding, structured data, and graph-based reasoning, including advanced GraphRAG applications.
+
+// TODO — add note about version where the store and the features are introduced
+
+// TODO → https://genkit.dev/docs/integrations/neo4j/\#connection-configuration
+
+### Custom Entity and Label Properties
+
+TODO VERSION introduces customizable entity configurations. Instead of being constrained to a predefined schema, developers can specify custom labels, ID fields, and text/embedding properties.
+
+This allows indexing documents using domain-specific labels like `Article`, `Fact`, `Message`, or `Person`. It also enables integrating embeddings into an existing Neo4j graph model without restructuring the entire database.
+
+Custom Label — TODO wait for merge:
+
+```ts
+test('should document and retrieve it with custom label', async () => {
+    const customLabel = 'customLabel'
+    const customLabelIdx = 'customLabelIdx'
+    ai = genkit({
+      plugins: [
+        googleAI(),
+        neo4j([
+          {
+            indexId: customLabelIdx,
+            embedder: googleAI.embedder('gemini-embedding-001'),
+            clientParams,
+            label: customLabel
+          },
+        ]),
+      ],
+    });
+
+    const uniqueId = `test-doc-${Date.now()}`;
+    const newDocument = new Document({
+      content: [
+        { text: 'This is a test document for indexing and retrieval.' }
+      ],
+      metadata: { uniqueId },
+    });
+
+    const indexerRef = neo4jIndexerRef({ indexId: customLabelIdx });
+    const retrieverRef = neo4jRetrieverRef({ indexId: customLabelIdx });
+    await ai.index({ indexer: indexerRef, documents: [newDocument] });
+
+    const docs = await ai.retrieve({
+      retriever: retrieverRef,
+      query: 'This is a test document to be indexed.',
+      options: {
+        k: 10
+      },
+    });
+
+    expect(docs).toHaveLength(1);
+    expect(docs[0].content[0].text).toContain('indexing and retrieval');
+
+
+    const verificationQuery = `MATCH (n:${customLabel}) RETURN n`;
+    const result = await session.run(verificationQuery);
+    console.log(result.records)
+
+    expect(result.records).toHaveLength(1);
+    const allCustomLabels = result.records.every(r => r.get('n').labels[0] == customLabel);
+    expect(allCustomLabels).toBeTruthy();
+  });
+```
+
+Custom properties — TODO wait for merge::
+
+```ts
+test('should document and retrieve it with custom label and filter', async () => {
+    const customLabel = 'customLabel'
+    const customLabelIdx = 'customLabelIdx'
+    ai = genkit({
+      plugins: [
+        googleAI(),
+        neo4j([
+          {
+            indexId: customLabelIdx, 
+            embedder: googleAI.embedder('gemini-embedding-001'),
+            clientParams, 
+            label: customLabel
+          },
+        ]),
+      ],
+    });
+
+    const uniqueId = `test-doc-${Date.now()}`;
+    const newDocument = new Document({
+      content: [
+        { text: 'This is a test document for indexing and retrieval.' }
+      ],
+      metadata: { uniqueId },
+    });
+
+    const indexerRef = neo4jIndexerRef({ indexId: customLabelIdx });
+    const retrieverRef = neo4jRetrieverRef({ indexId: customLabelIdx });
+    await ai.index({ indexer: indexerRef, documents: [newDocument] });
+
+    const docs = await ai.retrieve({
+      retriever: retrieverRef,
+      query: 'This is a test document to be indexed.',
+      options: {
+        k: 10,
+        filter: { uniqueId },
+      },
+    });
+
+    expect(docs).toHaveLength(1);
+    expect(docs[0].content[0].text).toContain('indexing and retrieval');
+
+
+    const verificationQuery = `MATCH (n:${customLabel}) RETURN n`;
+    const result = await session.run(verificationQuery);
+    console.log(result.records)
+
+    expect(result.records).toHaveLength(1);
+    const allCustomLabels = result.records.every(r => r.get('n').labels[0] == customLabel);
+    expect(allCustomLabels).toBeTruthy();
+  });
+
+  test('should document and retrieve it with custom label, properties and filter', async () => {
+    const customLabel = 'customLabelEntities'
+    const customEntitiesIdx = 'customEntitiesIdx'
+    const customTextProperty = 'customTextProperty'
+    const customEmbeddingProperty = 'customEmbeddingProperty'
+    const customIdProperty = 'customIdProperty'
+    ai = genkit({
+      plugins: [
+        googleAI(),
+        neo4j([
+          {
+            indexId: customEntitiesIdx, 
+            embedder: googleAI.embedder('gemini-embedding-001'),
+            clientParams, 
+            label: customLabel,
+            textProperty: customTextProperty,
+            embeddingProperty: customEmbeddingProperty,
+            idProperty: customIdProperty,
+          },
+        ]),
+      ],
+    });
+
+    const uniqueId = `test-doc-${Date.now()}`;
+    const newDocument = new Document({
+      content: [
+        { text: 'This is a test document for indexing and retrieval.' }
+      ],
+      metadata: { uniqueId },
+    });
+
+    const indexerRef = neo4jIndexerRef({ indexId: customEntitiesIdx });
+    const retrieverRef = neo4jRetrieverRef({ indexId: customEntitiesIdx });
+    await ai.index({ indexer: indexerRef, documents: [newDocument] });
+
+    const docs = await ai.retrieve({
+      retriever: retrieverRef,
+      query: 'This is a test document to be indexed.',
+      options: {
+        k: 10,
+        filter: { uniqueId },
+      },
+    });
+
+    expect(docs).toHaveLength(1);
+    expect(docs[0].content[0].text).toContain('indexing and retrieval');
+
+
+    const verificationQuery = `MATCH (n:${customLabel}) RETURN n`;
+    const result = await session.run(verificationQuery);
+    console.log(result.records)
+
+    expect(result.records).toHaveLength(1);
+    const allCustomLabels = result.records.every(r => r.get('n').labels[0] == customLabel);
+    expect(allCustomLabels).toBeTruthy();
+
+    const props = result.records.map(r => Object.keys(r.get('n').properties));
+    expect(props).toEqual([[customEmbeddingProperty, customTextProperty, customIdProperty, 'uniqueId']])
+  });
+```
+
+### Metadata Filtering
+
+TODO VERSION adds metadata filtering, allowing retrieval queries to include structured constraints alongside semantic similarity.
+
+For example, you can restrict results by document category, publication date, source type, user ID, or domain-specific attributes. This makes retrieval more precise and allows hybrid RAG systems that combine semantic recall with strict attribute filtering.
+TODO
+
+```ts
+runTest('should retrieve documents using a specific metadata filter', async () => {
+    // 1. Data Setup
+    const commonId = `common-doc-${Date.now()}`;
+    const CAT_ANIMAL = 'cat';
+    const DOG_ANIMAL = 'dog';
+
+    const docsToInsert = [
+      new Document({
+        content: [{ text: `Document 1 about ${CAT_ANIMAL}s.` }],
+        metadata: { animal: CAT_ANIMAL, commonId },
+      }),
+      new Document({
+        content: [{ text: `Document 2 about ${DOG_ANIMAL}s.` }],
+        metadata: { animal: DOG_ANIMAL, commonId },
+      }),
+      new Document({
+        content: [{ text: `Another document about ${CAT_ANIMAL}s.` }],
+        metadata: { animal: CAT_ANIMAL, commonId },
+      }),
+    ];
+
+    // 2. Action: Index multiple documents
+    await ai.index({ indexer: INDEXER_REF, documents: docsToInsert });
+
+    // 3. Neo4j Verification: ensure all 3 nodes with commonId were created
+    const verificationQuery = `MATCH (n:${INDEX_LABEL} {commonId: $commonId}) RETURN n`;
+    const result = await session.run(verificationQuery, { commonId });
+
+    expect(result.records).toHaveLength(3);
+    const animals = result.records.map(r => r.get('n').properties.animal);
+    expect(animals).toEqual(expect.arrayContaining([CAT_ANIMAL, CAT_ANIMAL, DOG_ANIMAL]));
+
+    // 4. Action: Retrieve using a metadata filter
+    const retrievalQuery = 'What animal information is available?';
+    const filter = { animal: CAT_ANIMAL, commonId };
+
+    const retrievedDocs = await ai.retrieve({
+      retriever: RETRIEVER_REF,
+      query: retrievalQuery,
+      options: {
+        k: 10,
+        filter, // Apply the filter: should only retrieve "cat" documents
+      },
+    });
+
+    // 5. Retrieval Verification: two documents should match the 'cat' filter
+    expect(retrievedDocs).toHaveLength(2);
+    expect(retrievedDocs.every(doc => doc.metadata?.animal === CAT_ANIMAL)).toBe(true);
+  });
+```
+
+### Hybrid Search (Vector + Full-Text)
+
+TODO VERSION introduces hybrid search capabilities. Neo4j can now combine vector similarity with full-text search, enabling queries that prioritize exact keyword matches, re-rank by semantic similarity, or blend both approaches (TODO).
+
+This is ideal for systems where certain keywords must always be considered, while still benefiting from semantic reasoning for ranking.
+TODO
+
+```ts
+runTest('should retrieve documents using a specific metadata filter', async () => {
+    // 1. Data Setup
+    const commonId = `common-doc-${Date.now()}`;
+    const CAT_ANIMAL = 'cat';
+    const DOG_ANIMAL = 'dog';
+
+    const docsToInsert = [
+      new Document({
+        content: [{ text: `Document 1 about ${CAT_ANIMAL}s.` }],
+        metadata: { animal: CAT_ANIMAL, commonId },
+      }),
+      new Document({
+        content: [{ text: `Document 2 about ${DOG_ANIMAL}s.` }],
+        metadata: { animal: DOG_ANIMAL, commonId },
+      }),
+      new Document({
+        content: [{ text: `Another document about ${CAT_ANIMAL}s.` }],
+        metadata: { animal: CAT_ANIMAL, commonId },
+      }),
+    ];
+
+    // 2. Action: Index multiple documents
+    await ai.index({ indexer: INDEXER_REF, documents: docsToInsert });
+
+    // 3. Neo4j Verification: ensure all 3 nodes with commonId were created
+    const verificationQuery = `MATCH (n:${INDEX_LABEL} {commonId: $commonId}) RETURN n`;
+    const result = await session.run(verificationQuery, { commonId });
+
+    expect(result.records).toHaveLength(3);
+    const animals = result.records.map(r => r.get('n').properties.animal);
+    expect(animals).toEqual(expect.arrayContaining([CAT_ANIMAL, CAT_ANIMAL, DOG_ANIMAL]));
+
+    // 4. Action: Retrieve using a metadata filter
+    const retrievalQuery = 'What animal information is available?';
+    const filter = { animal: CAT_ANIMAL, commonId };
+
+    const retrievedDocs = await ai.retrieve({
+      retriever: RETRIEVER_REF,
+      query: retrievalQuery,
+      options: {
+        k: 10,
+        filter, // Apply the filter: should only retrieve "cat" documents
+      },
+    });
+
+    // 5. Retrieval Verification: two documents should match the 'cat' filter
+    expect(retrievedDocs).toHaveLength(2);
+    expect(retrievedDocs.every(doc => doc.metadata?.animal === CAT_ANIMAL)).toBe(true);
+  });
+```
+
+### Custom Retrieval
+
+TODO VERSION enables fully custom retrievers. Instead of relying solely on the standard vector-similarity-top-K approach, developers can define their own retrieval queries, combining graph traversal, metadata conditions, hybrid search, embedding similarity, and domain logic (TODO).
+
+This makes Genkit + Neo4j capable of powering complex, domain-aware retrieval pipelines that go beyond traditional vector search systems.
+TODO
+
+```ts
+runTest('should retrieve documents using a specific metadata filter', async () => {
+    // 1. Data Setup
+    const commonId = `common-doc-${Date.now()}`;
+    const CAT_ANIMAL = 'cat';
+    const DOG_ANIMAL = 'dog';
+// todo
+```
+
+### Genkit Chat Memory with Neo4j
+
+TODO VERSION adds a Neo4j-backed chat memory module. Chat messages are stored as nodes and linked through relationships, enabling long-term memory, contextual recall, conversation graphs, and structured dialogue analysis.
+
+Unlike simple in-memory or document-based memory, Neo4j allows messages, entities, and topics to be connected and queried as part of a graph.
+This is particularly useful for multi-session agents or systems that need persistent conversational understanding.
+TODO
+
+```ts
+runTest('should retrieve documents using a specific metadata filter', async () => {
+    // 1. Data Setup
+    const commonId = `common-doc-${Date.now()}`;
+    const CAT_ANIMAL = 'cat';
+    const DOG_ANIMAL = 'dog';
+// todo
+```
+
+### GraphRAG with Genkit and Neo4j
+
+TODO VERSION introduces **GraphRAG** capabilities on top of the vector store. With this, retrieval can combine semantic embeddings, graph traversal, relationship-aware relevance scoring, and context expansion from connected nodes.
+
+A GraphRAG retriever can, for example, find nodes semantically similar to the query, explore their neighbors in the graph, and return expanded context including related entities. This merges the strengths of knowledge graphs and vector retrieval, enabling significantly richer and more accurate responses from LLMs.
+
+Typical use cases include:
+
+  * enterprise knowledge bases
+  * customer support assistants
+  * reasoning-heavy agents
+  * multi-hop question answering
+  * contextual recommendations
+    TODO
+
+<!-- end list -->
+
+```ts
+runTest('should retrieve documents using a specific metadata filter', async () => {
+    // 1. Data Setup
+    const commonId = `common-doc-${Date.now()}`;
+    const CAT_ANIMAL = 'cat';
+    const DOG_ANIMAL = 'dog';
+// todo
+```
 
 ## Learn More
 
 For more information, feedback, or to report issues, visit the [Neo4j plugin GitHub repository](https://github.com/neo4j-partners/genkitx-neo4j/blob/main/README.md).
 
-</LanguageContent>
+\</LanguageContent\>
+``
